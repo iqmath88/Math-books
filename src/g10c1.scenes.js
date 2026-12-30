@@ -224,3 +224,64 @@ S.abex3=fixed({v:[-7,5,-4,6],eq:1,t:'g(x) = |x + 2| − 3',parent:[x=>abs(x)],fs
 S.abex4=fixed({v:[-7,7,-3,8],eq:1,t:L('f₁ = |x| + 2')+' ، '+L('f₂ = |x| − 2'),hint:'الأخضر f₁ والأحمر f₂ والمتقطع '+L('|x|'),parent:[x=>abs(x)],fs:[[x=>abs(x)+2,'ok'],[x=>abs(x)-2,'c']],pts:[[0,2,'(0 , 2)','ok'],[0,-2,'(0 , −2)','c']],chips:[['ok','مدى f₁','{y : y ≥ 2}'],['c','مدى f₂','{y : y ≥ −2}']]});
 /* titles that are pure math: isolate them so trailing brackets/bars keep their place in the RTL header */
 for(const k in S){ const t=S[k].title; if(t&&!/[\u0600-\u06FF]/.test(t)) S[k].title=L(t); }
+
+/* =============== chapter map (lesson 1−0) =============== */
+S.rdy={title:'خريطة الفصل: من الفترة إلى الدالة',hint:'كل درس يبني على الذي قبله',
+ draw(A){ const c=A.col, W=A.W, H=A.H, N=[['[1−1]','الفترات','مستقيم الأعداد','f'],['[1−2]','المتباينات','حلّها فترة','c'],['[1−3]','الدوال الأم','المجال فترة','int'],['[1−4]','x² و x³','انسحاب وانعكاس','tan'],['[1−5]','|x|','بُعد عن الصفر','chord']];
+  const bw=Math.min(W*.62,300), bh=Math.min(H*.12,64), x0=(W-bw)/2;
+  N.forEach(([n,t,s,col],i)=>{ const y=H*.08+i*(H*.84/5);
+    A.el('rect',{x:x0,y,width:bw,height:bh,rx:14,fill:c[col],'fill-opacity':.1,stroke:c[col],'stroke-width':2});
+    T(A,x0+bw-14,y+bh*.42,t,col,{anchor:'end',size:15}); T(A,x0+bw-14,y+bh*.78,s,'muted',{anchor:'end',size:12,w:500}); T(A,x0+14,y+bh*.6,L(n),col,{anchor:'start',size:13});
+    if(i<4) A.el('path',{d:`M${W/2} ${y+bh+3}V${y+H*.84/5-5}m-6 -8l6 8l6 -8`,stroke:c.muted,'stroke-width':1.6,fill:'none'}); }); }};
+
+/* =============== goals for «تحقّق من الرسم» tasks =============== */
+S.ivl.goals={ big:{ ok:(p,A)=>A.m===2&&p===2, yes:'أكبر عدد صحيح في $[-2,3)$ هو $2$ ، لأن $3$ نفسه لا ينتمي (القوس مدوّر).',
+  no:(p,A)=>A.m!==2?'اختر الفترة $[-2,3)$ أولاً.':p===3?'$3\\notin[-2,3)$ : القوس عند $3$ مدوّر.':'المطلوب أكبر عدد **صحيح** ينتمي للفترة.' } };
+S.ivdiff.goals={ comp:{ ok:(p,A)=>A.m===1, yes:'$A^c=R-[0,5]=(-\\infty,0)\\cup(5,\\infty)$ ✓', no:'هذه ليست العملية المطلوبة: الناتج المطلوب يمتد إلى $\\pm\\infty$ .' } };
+S.lin3.goals={ maxint:{ ok:p=>p===5, yes:'$5-8=-3<-2$ ✓ ، أما $6-8=-2$ فلا يحقق $<$ .', no:p=>p===6?'$6-8=-2$ و $-2<-2$ خطأ: $6$ لا ينتمي.':p<5?'يوجد عدد صحيح أكبر يحقق المتباينة.':'هذا العدد لا يحقق المتباينة.' } };
+S.absq.goals={ t8:{ ok:(p,A)=>A.m===1&&p===2, yes:'$|x-2|\\le3\\iff-1\\le x\\le5$ : المركز $2$ والنقطتان مظللتان.',
+  no:(p,A)=>p!==2?'المركز $c$ هو العدد الذي يُطرح من $x$ داخل المطلق.':'العلاقة $\\le$ : فترة واحدة بنقطتين مظللتين.' } };
+S.step.goals={ m3:{ ok:p=>Math.floor(p+1e-9)===-3, yes:'كل $x$ في $[-3,-2)$ يعطي $[[x]]=-3$ ، ومنها $-2.3$ .', no:p=>`الآن $[[x]]=${Math.floor(p+1e-9)}$ . المطلوب $-3$ .` } };
+S.par.goals={ c3:{ ok:(p,A)=>A.m===0, yes:'الدالة الثابتة $f(x)=3$ : مداها $\\{3\\}$ لأن كل صورة تساوي $3$ .', no:'راقب بطاقة «المدى»: المطلوب مجموعة فيها عنصر واحد.' } };
+const atQ=(A,m,h,k)=>A&&A.m===m&&A.q&&A.q.x===h&&A.q.y===k;
+S.qtr.goals={ r3:{ ok:(p,A)=>atQ(A,1,3,0), yes:'$y=-(x-3)^2$ : انعكاس ثم انسحاب 3 لليمين ، الرأس $(3,0)$ .', no:(p,A)=>A.m!==1?'اختر $-x^2$ أولاً (انعكاس).':'$(x-3)$ داخل القوس: الرأس عند $x=3$ ، ولا انسحاب رأسي.' },
+  cub:{ ok:(p,A)=>atQ(A,2,-1,-2), yes:'$y=(x+1)^3-2$ : نقطة الانعطاف $(-1,-2)$ .', no:(p,A)=>A.m!==2?'اختر $x^3$ .':'$(x+1)$ تعني يسار 1 ، و $-2$ أسفل 2.' } };
+S.abtr.goals={ inv:{ ok:(p,A)=>atQ(A,1,-2,3), yes:'$y=-|x+2|+3$ : مقلوب ، الرأس $(-2,3)$ وهو أعلى نقطة.', no:(p,A)=>A.m!==1?'الإشارة السالبة أمام المطلق: اختر $-|x|$ .':'داخل المطلق $x+2$ ⇐ يسار 2 ، وخارجه $+3$ ⇐ أعلى 3.' } };
+S.tri.goals={ eq:{ ok:p=>p>0, yes:'عندما يكون للعددين الإشارة نفسها تتحقق المساواة $|x+y|=|x|+|y|$ .', no:p=>p===0?'اختر $y\\ne0$ .':'الإشارتان مختلفتان: $|x+y|<|x|+|y|$ .' } };
+
+/* =============== «تمرين مشابه»: generators (enrichment, not from the book) =============== */
+const GEN={};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const sx=v=>v<0?'-'+abs(v):String(v), sgnT=v=>v<0?'-'+abs(v):'+'+v;
+GEN.gIv=()=>{ let a=ri(-6,1), b=a+ri(3,6), c=ri(a+1,b-1), d=c+ri(2,6); const inter=Math.random()<.5;
+  const P=`[${sx(a)},${sx(b)}]`, Q=`(${sx(c)},${sx(d)})`;
+  return {q:`جد ${inter?'تقاطع':'اتحاد'} الفترتين $${P}$ و $${Q}$ ، واكتب طرفي الناتج.`,ans:inter?`${c},${b}`:`${a},${d}`,ph:'الطرفان مثل: 1 , 4',
+   sol:[`ارسم الفترتين على مستقيم واحد.`,inter?`المشترك من $${sx(c)}$ (غير منتمٍ) إلى $${sx(b)}$ (منتمٍ): $(${sx(c)},${sx(b)}]$`:`من $${sx(a)}$ (منتمٍ) إلى $${sx(d)}$ (غير منتمٍ): $[${sx(a)},${sx(d)})$`]}; };
+GEN.gLin=()=>{ const a=pick([2,3,4,5,-2,-3]), x0=ri(-5,6), b=ri(-9,9), c=a*x0+b, rel=pick(['<','\\le','>','\\ge']);
+  const flip=a<0, R={'<':'>','\\le':'\\ge','>':'<','\\ge':'\\le'}, r2=flip?R[rel]:rel;
+  return {q:`حل المتباينة $${a}x${sgnT(b)}${rel}${c}$ ، واكتب العدد الذي يبدأ عنده الحل.`,ans:String(x0),ph:'حد الحل',
+   sol:[`$${a}x${rel}${c-b}$`,`نقسم على $${a}$ ${flip?'(سالب ⇐ تنقلب العلامة)':''}: $x${r2}${sx(x0)}$`],
+   miss:flip?[]:[]}; };
+GEN.gQuad=()=>{ let p=ri(-5,4), q=p+ri(1,6); const b=-(p+q), c=p*q, rel=pick(['<','\\le','>','\\ge']), inside=rel==='<'||rel==='\\le', inc=rel.includes('le')||rel.includes('ge');
+  const iv=inside?`${inc?'[':'('}${sx(p)},${sx(q)}${inc?']':')'}`:`(-\\infty,${sx(p)}${inc?']':')'}\\cup${inc?'[':'('}${sx(q)},\\infty)`;
+  return {q:`جد جذري المعادلة المرافقة للمتباينة $x^2${b?sgnT(b)+'x':''}${c?sgnT(c):''}${rel}0$ .`,ans:`${p},${q}`,ph:'الجذران مثل: -2 , 3',
+   sol:[`$x^2${b?sgnT(b)+'x':''}${c?sgnT(c):''}=(x${sgnT(-p)})(x${sgnT(-q)})=0\\Rightarrow x=${sx(p)}$ أو $x=${sx(q)}$`,`وبالإشارات: $s=${iv}$`]}; };
+GEN.gAbs=()=>{ const c=ri(-5,5), r=ri(1,6), le=Math.random()<.5;
+  const inside=c===0?'x':`x${sgnT(-c)}`;
+  return {q:`جد طرفي فترة الحل للمتباينة $|${inside}|${le?'\\le':'<'}${r}$ .`,ans:`${c-r},${c+r}`,ph:'الطرفان',
+   sol:[`$-${r}${le?'\\le':'<'}${inside}${le?'\\le':'<'}${r}$`,`$${sx(c-r)}${le?'\\le':'<'}x${le?'\\le':'<'}${sx(c+r)}$`],
+   miss:[[`${-r},${r}`,'نسيت أن تضيف المركز $'+sx(c)+'$ إلى الطرفين.']]}; };
+GEN.gStep=()=>{ const v=(ri(-49,49)+pick([.1,.25,.5,.75,.9]))/ (Math.random()<.5?1:10), n=Math.floor(v); const t=+v.toFixed(3);
+  return {q:`جد $[[${sx(t)}]]$ .`,ans:String(n),ph:'العدد الصحيح',sol:[`$${sx(n)}\\le${sx(t)}<${sx(n+1)}$ ⇐ $[[${sx(t)}]]=${sx(n)}$`],
+   miss:t<0?[[String(Math.trunc(t)),'أكبر عدد صحيح **أصغر من أو يساوي** العدد السالب هو الأبعد عن الصفر.']]:[]}; };
+GEN.gRat=()=>{ const a=pick([1,2,3,4,5]), x0=ri(-6,6), b=-a*x0, k=ri(1,9);
+  return {q:`جد قيمة $x$ التي تجعل الدالة $f(x)=\\dfrac{${k}}{${a===1?'':a}x${b?sgnT(b):''}}$ غير معرّفة.`,ans:String(x0),ph:'x',
+   sol:[`$${a===1?'':a}x${b?sgnT(b):''}=0\\Rightarrow x=${sx(x0)}$`,`المجال $R-\\{${sx(x0)}\\}$`]}; };
+GEN.gVert=()=>{ const h=ri(-5,5), k=ri(-6,6), neg=Math.random()<.4, cub=Math.random()<.35, base=cub?'^3':'^2';
+  const core=h===0?`x${base}`:`(x${sgnT(-h)})${base}`;
+  return {q:`ما ${cub?'نقطة انعطاف':'رأس'} منحني $y=${neg?'-':''}${core}${k?sgnT(k):''}$ ؟ اكتب الإحداثيين.`,ans:`${h},${k}`,ph:'مثل: 3 , -2',
+   sol:[`${h===0?'لا انسحاب أفقي':`$x${sgnT(-h)}$ داخل القوس ⇐ ${h>0?'يمين':'يسار'} $${abs(h)}$`} ، ${k===0?'ولا انسحاب رأسي':`و $${sgnT(k)}$ خارجه ⇐ ${k>0?'أعلى':'أسفل'} $${abs(k)}$`}${neg?' ، والسالب انعكاس على محور X':''}`,`النقطة $(${sx(h)},${sx(k)})$`],
+   miss:h?[[`${-h},${k}`,'الإشارة داخل القوس تُعكس: $x'+sgnT(-h)+'$ تعني $x='+sx(h)+'$ .']]:[]}; };
+GEN.gAbsV=()=>{ const h=ri(-5,5), k=ri(-5,5), neg=Math.random()<.5, core=h===0?'|x|':`|x${sgnT(-h)}|`;
+  return {q:`ما رأس منحني $y=${neg?'-':''}${core}${k?sgnT(k):''}$ ؟ وهل هو أصغر قيمة أم أكبر قيمة؟ اكتب إحداثيي الرأس.`,ans:`${h},${k}`,ph:'مثل: -2 , 3',
+   sol:[`الرأس $(${sx(h)},${sx(k)})$`,neg?`مقلوب ⇐ الرأس **أكبر** قيمة ، والمدى $y\\le${sx(k)}$`:`مفتوح للأعلى ⇐ الرأس **أصغر** قيمة ، والمدى $y\\ge${sx(k)}$`]}; };

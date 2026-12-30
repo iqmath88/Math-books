@@ -50,5 +50,12 @@
  "g12c6": [
   "dihed",
   "proj"
+ ],
+ "g10c1": [
+  "iv",
+  "ineq",
+  "parent",
+  "qc",
+  "absf"
  ]
 }
