@@ -43,6 +43,14 @@ def scenes(cid):
 def assemble(cid):
     parts=sorted(glob.glob(f'{cid}.l*.txt'),key=lambda p:int(p.split('.l')[1].split('.')[0]))
     src='\n'.join(open(p).read() for p in parts)
+    # inline illustrations: «| @fig:name» inside an html: block is replaced by the SVG that <cid>.figs.py returns for name
+    if os.path.exists(f'{cid}.figs.py'):
+        import importlib.util, re as _re
+        spec=importlib.util.spec_from_file_location(cid.replace('.','_')+'_figs',f'{cid}.figs.py'); mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        def _fig(m):
+            if m.group(1) not in mod.FIGS: raise SystemExit(f'{cid}: unknown figure @fig:{m.group(1)}')
+            return '| '+mod.FIGS[m.group(1)]
+        src=_re.sub(r'^\| @fig:([\w-]+)\s*$',_fig,src,flags=_re.M)
     import re
     if os.path.exists(CONV+cid+'.ex.txt'):
         ex={}; cur=None

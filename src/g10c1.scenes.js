@@ -285,3 +285,56 @@ GEN.gVert=()=>{ const h=ri(-5,5), k=ri(-6,6), neg=Math.random()<.4, cub=Math.ran
 GEN.gAbsV=()=>{ const h=ri(-5,5), k=ri(-5,5), neg=Math.random()<.5, core=h===0?'|x|':`|x${sgnT(-h)}|`;
   return {q:`ما رأس منحني $y=${neg?'-':''}${core}${k?sgnT(k):''}$ ؟ وهل هو أصغر قيمة أم أكبر قيمة؟ اكتب إحداثيي الرأس.`,ans:`${h},${k}`,ph:'مثل: -2 , 3',
    sol:[`الرأس $(${sx(h)},${sx(k)})$`,neg?`مقلوب ⇐ الرأس **أكبر** قيمة ، والمدى $y\\le${sx(k)}$`:`مفتوح للأعلى ⇐ الرأس **أصغر** قيمة ، والمدى $y\\ge${sx(k)}$`]}; };
+
+/* =============== step-by-step build scenes (the figure changes with each solution step) =============== */
+/* seconds since this scene became the current one (a pause of >0.3 s between draws means it was just entered) */
+function since(sc){ const now=performance.now()/1000; if(sc._last==null||now-sc._last>.3) sc._t0=now; sc._last=now; return now-sc._t0; }
+const ease=u=>u<0?0:u>1?1:1-(1-u)**3;
+/* rows: [{I,col,lab,isNew}] — new rows grow from left to right; guides: dashed vertical lines at x values */
+function buildNL(o){ const sc={title:o.t,hint:o.hint||'',
+  get anim(){ return this._t0==null||performance.now()/1000-this._t0<1.6; },
+  draw(A){ const u=ease(since(sc)/1.1), rows=o.rows.map(r=>r.isNew?{...r,I:r.I.map(([a,b,ia,ib])=>{ const lo=isFinite(a)?a:o.w[0]-1, hi=isFinite(b)?b:o.w[1]+1, e=lo+(hi-lo)*u; return [a,u<1?e:b,ia,u<1?0:ib]; })}:r);
+   const {X,ys}=NL(A,o.w,rows.map(r=>({I:r.I,col:r.col,lab:r.lab})),{top:.18,bot:.8,step:o.step}), c=A.col;
+   (o.guides||[]).forEach(g=>A.el('path',{d:`M${X(g)} ${ys[0]-26}V${ys[ys.length-1]+8}`,stroke:c.bad,'stroke-width':1.3,'stroke-dasharray':'3 4',opacity:u}));
+   o.rows.forEach((r,i)=>{ if(r.isNew&&u<1) return; if(r.isNew) T(A,24,ys[i]-18,'✓','ok',{anchor:'start',size:15}); });
+   (o.chips||[]).forEach(ch=>A.chips.push(ch)); }};
+ return sc; }
+const R_=(I,col,lab,isNew)=>({I,col,lab,isNew});
+/* example 2 (p.8) */
+S.e2a=buildNL({t:'مثال 2: i) و ii)',w:[-12,16],step:2,rows:[R_([[4,7,1,1]],'f','[4 , 7]',1),R_([[-2,5,0,1]],'c','(−2 , 5]',1)],chips:[['f','[4 , 7]','4 ≤ x ≤ 7'],['c','(−2 , 5]','−2 < x ≤ 5']]});
+S.e2b=buildNL({t:'مثال 2: الفترات الأربع',w:[-12,16],step:2,rows:[R_([[4,7,1,1]],'f','[4 , 7]'),R_([[-2,5,0,1]],'c','(−2 , 5]'),R_([[11,15,0,0]],'int','(11 , 15)',1),R_([[-10,2,1,0]],'tan','[−10 , 2)',1)]});
+S.e2=buildNL({t:'مثال 2: أربع فترات',hint:'تابع الخطوات: تظهر كل فترة في خطوتها',w:[-12,16],step:2,rows:[R_([],'f',''),R_([],'c',''),R_([],'int',''),R_([],'tan','')]});
+/* example 3 */
+S.e3=buildNL({t:'مثال 3: فترات غير محددة',w:[-2,8],rows:[R_([],'f',''),R_([],'c',''),R_([],'int','')]});
+S.e3a=buildNL({t:'مثال 3: i) و ii)',w:[-2,8],rows:[R_([[-INF,3,0,0]],'f','(−∞ , 3)',1),R_([[5,INF,1,0]],'c','[5 , ∞)',1),R_([],'int','')]});
+S.e3b=buildNL({t:'مثال 3: '+L('R = (−∞ , ∞)'),w:[-2,8],rows:[R_([[-INF,3,0,0]],'f','(−∞ , 3)'),R_([[5,INF,1,0]],'c','[5 , ∞)'),R_([[-INF,INF,0,0]],'int','(−∞ , ∞)',1)]});
+/* example 4 */
+S.e4=buildNL({t:'مثال 4: الفترتان',hint:'التقاطع في الخطوة 1 والاتحاد في الخطوة 2',w:[-5,5],rows:[R_([[-1,4,0,0]],'c','(−1 , 4)'),R_([[-4,1,1,1]],'tan','[−4 , 1]'),R_([],'f','')]});
+S.e4i=buildNL({t:'التقاطع: حيث يوجد اللونان معاً',w:[-5,5],guides:[-1,1],rows:[R_([[-1,4,0,0]],'c','(−1 , 4)'),R_([[-4,1,1,1]],'tan','[−4 , 1]'),R_([[-1,1,0,1]],'f','∩ = (−1 , 1]',1)],chips:[['f','التقاطع','(−1 , 1]']]});
+S.e4u=buildNL({t:'الاتحاد: حيث يوجد أي لون',w:[-5,5],guides:[-4,4],rows:[R_([[-1,4,0,0]],'c','(−1 , 4)'),R_([[-4,1,1,1]],'tan','[−4 , 1]'),R_([[-4,4,1,0]],'int','∪ = [−4 , 4)',1)],chips:[['int','الاتحاد','[−4 , 4)']]});
+/* example 5 */
+S.e5=buildNL({t:'مثال 5: A و B',hint:'الفرق في الخطوة 1 والمتممة في الخطوة 2',w:[-4,7],rows:[R_([[0,5,1,1]],'c','A = [0 , 5]'),R_([[-3,2,1,1]],'tan','B = [−3 , 2]'),R_([],'f','')]});
+S.e5d=buildNL({t:L('A − B')+' : في A وليس في B',w:[-4,7],guides:[2],rows:[R_([[0,5,1,1]],'c','A'),R_([[-3,2,1,1]],'tan','B'),R_([[2,5,0,1]],'f','A − B = (2 , 5]',1)],chips:[['f','A − B','(2 , 5]']]});
+S.e5c=buildNL({t:L('Aᶜ')+' : كل R عدا A',w:[-4,7],guides:[0,5],rows:[R_([[0,5,1,1]],'c','A'),R_([[-3,2,1,1]],'tan','B'),R_([[-INF,0,0,0],[5,INF,0,0]],'int','Aᶜ',1)],chips:[['int','Aᶜ','(−∞ , 0) ∪ (5 , ∞)']]});
+
+/* example 1 (p.6): algebra pictured — tiles for 5(3x − 4y), area model for (3x + 4)(x − 2), and a value check */
+function boxes(A,cells,o){ const c=A.col; cells.forEach(([x,y,w,h,txt,col,neg])=>{ A.el('rect',{x,y,width:w,height:h,rx:6,fill:c[col],'fill-opacity':neg?.06:.16,stroke:c[col],'stroke-width':1.8,'stroke-dasharray':neg?'5 3':undefined}); if(txt) T(A,x+w/2,y+h/2+1,txt,col,{size:o&&o.size||13}); }); }
+S.e1a={title:'التوزيع: '+L('5(3x − 4y) = 15x − 20y'),hint:'خمس نسخ من '+L('(3x − 4y)')+' ، والمتقطع سالب',
+ get anim(){ return this._t0==null||performance.now()/1000-this._t0<1.6; },
+ draw(A){ const u=ease(since(S.e1a)/1.2), W=A.W, H=A.H, bw=Math.min((W-90)/7.4,62), bh=Math.min(H*.09,40), x0=(W-7*bw-20)/2+18, y0=H*.18, n=Math.max(1,Math.ceil(u*5));
+  for(let r=0;r<n;r++){ const y=y0+r*(bh+8), cells=[]; for(let k=0;k<3;k++) cells.push([x0+k*bw,y,bw-4,bh,'x','f']); for(let k=0;k<4;k++) cells.push([x0+3*bw+20+k*bw,y,bw-4,bh,'−y','c',1]); boxes(A,cells); }
+  T(A,x0-12,y0+bh/2,'×5','ink2',{anchor:'end',size:15});
+  if(u>=1){ T(A,W/2,y0+5*(bh+8)+26,L('15x')+'   و   '+L('−20y'),'ink',{size:18}); A.chips.push(['f','x','5 × 3 = 15'],['c','y','5 × (−4) = −20']); } }};
+S.e1b={title:'نموذج المساحة: '+L('(3x + 4)(x − 2)'),hint:'كل حد في القوس الأول يضرب كل حد في الثاني',
+ get anim(){ return this._t0==null||performance.now()/1000-this._t0<1.6; },
+ draw(A){ const u=ease(since(S.e1b)/1.2), W=A.W, H=A.H, c=A.col, L=W*.22, T0=H*.2, cw=[W*.34,W*.22], rh=[H*.2,H*.14];
+  T(A,L+cw[0]/2,T0-16,'x','f',{size:16}); T(A,L+cw[0]+cw[1]/2,T0-16,'−2','c',{size:16});
+  T(A,L-14,T0+rh[0]/2,'3x','f',{anchor:'end',size:16}); T(A,L-14,T0+rh[0]+rh[1]/2,'+4','tan',{anchor:'end',size:16});
+  const cells=[[0,0,'3x²','f'],[1,0,'−6x','c',1],[0,1,'4x','tan'],[1,1,'−8','c',1]];
+  cells.forEach(([i,j,t,col,neg],k)=>{ if(u*4<k+.2) return; const x=L+(i?cw[0]:0), y=T0+(j?rh[0]:0); boxes(A,[[x+2,y+2,cw[i]-4,rh[j]-4,t,col,neg]],{size:17}); });
+  if(u>=1){ T(A,W/2,T0+rh[0]+rh[1]+40,'3x² − 6x + 4x − 8 = 3x² − 2x − 8','ink',{size:16}); A.chips.push(['f','الحدود المتشابهة','−6x + 4x = −2x']); } }};
+S.e1c={title:'الضرب في 1 لا يغيّر القيمة',hint:L('√2 / √2 = 1')+' : العنصر المحايد للضرب',
+ draw(A){ const W=A.W, H=A.H, v=(3-Math.SQRT2)/Math.SQRT2, {X,ys}=NL(A,[0,2],[{I:[]},{I:[]}],{top:.35,bot:.65,step:.5}), c=A.col;
+  [[0,'(3 − √2) / √2','f'],[1,'(3√2 − 2) / 2','c']].forEach(([i,t,col])=>{ A.el('circle',{cx:X(v),cy:ys[i],r:8,fill:c[col]}); T(A,X(v),ys[i]-22,t,col,{size:14}); });
+  A.el('path',{d:`M${X(v)} ${ys[0]}V${ys[1]}`,stroke:c.ok,'stroke-width':1.6,'stroke-dasharray':'4 4'});
+  T(A,W/2,H*.16,'≈ '+fr(v,3)+'  في الصورتين','ok',{size:17}); A.chips.push(['ok','القيمة',fr(v,4)]); }};
