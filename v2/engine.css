@@ -430,3 +430,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .dorow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 /* touch: play / reset are real 40 px targets on iPad and phones */
 @media (pointer:coarse){ .slp{width:40px;height:40px;font-size:17px} }
+
+/* interval answers: bracket buttons + two ends (+ ∪ second interval) */
+.ivq{align-items:center}
+.ivin{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;direction:ltr}
+.ivin .ivu{display:inline-flex;align-items:center;gap:4px}
+.ivin .ivu[hidden]{display:none}
+.ivq .br{font:700 24px Plex,sans-serif;min-width:34px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--f);cursor:pointer}
+.ivq .br:hover{border-color:var(--accent)}
+.ivq input.ia,.ivq input.ib{flex:0 0 auto;width:72px;text-align:center;padding:9px 6px}
+.ivq .ivc{font:700 20px Plex,sans-serif;color:var(--muted)}
+.ivq [data-ivu].on{background:var(--accent);color:#fff}

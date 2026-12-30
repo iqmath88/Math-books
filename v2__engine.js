@@ -192,7 +192,9 @@ function stepHTML(st,les,si,ki){
       case 'tbl': h+=`<div class="tblwrap"><table class="t">${p.rows.map(r=>`<tr>${r.c.map(c=>`<${r.h?'th':'td'}>${T(c)}</${r.h?'th':'td'}>`).join('')}</tr>`).join('')}</table></div>`; break;
       case 'ask': h+=`<p>${T(p.v)}</p><div class="ask" data-ans="${p.ans}" data-id="${id}">${p.o.map(o=>`<button type="button" class="opt">${T(o)}</button>`).join('')}</div><div class="why">${p.why?lines(p.why):''}</div>`; break;
       case 'do': h+=`<div class="do" data-id="${id}" data-sc="${esc(p.sc)}" data-goal="${esc(p.goal)}"><p>${T(p.v)}</p><div class="dorow"><button type="button" class="btn" data-dochk>تحقّق من الرسم</button><span class="how auto" title="يقرأ الرسم ويُصحَّح تلقائياً">تصحيح آلي · من الرسم</span>${extra(p,id)}</div>${extraBox(p)}<div class="fb"></div>${p.why?`<div class="why">${lines(p.why)}</div>`:''}</div>`; break;
-      case 'prac': h+=`<div class="prac" data-key="${esc(p.ans)}" data-id="${id}"${p.ok?` data-ok="${esc(p.ok)}"`:''}${p.miss?` data-miss="${encodeURIComponent(JSON.stringify(p.miss))}"`:''}><input inputmode="text" autocomplete="off" placeholder="${esc(p.ph)}" aria-label="${esc(p.ph)}"><button type="button" class="btn">تحقّق</button><span class="how auto" title="يُصحَّح تلقائياً ويُحسب في الإتقان">تصحيح آلي</span></div><div class="fb"></div>`+
+      case 'prac': if(isIvKey(p.ans)){ h+=`<div class="prac ivq" data-key="${esc(p.ans)}" data-id="${id}"${p.miss?` data-miss="${encodeURIComponent(JSON.stringify(p.miss))}"`:''}><span class="ivin" dir="ltr">${ivRow()}<span class="ivu" hidden> ∪ ${ivRow()}</span></span><button type="button" class="btn ghost small" data-ivu title="أضف فترة ثانية (اتحاد)">∪</button><button type="button" class="btn">تحقّق</button><span class="how auto" title="يُصحَّح تلقائياً ويُحسب في الإتقان">تصحيح آلي</span></div><div class="fb"></div>`+
+        `<div class="selfrow">${extra(p,id)}<button type="button" class="btn ghost small" data-show>الحل</button></div>${extraBox(p)}<div class="sol">${p.sol?lines(p.sol):''}</div>`; break; }
+        h+=`<div class="prac" data-key="${esc(p.ans)}" data-id="${id}"${p.ok?` data-ok="${esc(p.ok)}"`:''}${p.miss?` data-miss="${encodeURIComponent(JSON.stringify(p.miss))}"`:''}><input inputmode="text" autocomplete="off" placeholder="${esc(p.ph)}" aria-label="${esc(p.ph)}"><button type="button" class="btn">تحقّق</button><span class="how auto" title="يُصحَّح تلقائياً ويُحسب في الإتقان">تصحيح آلي</span></div><div class="fb"></div>`+
         `<div class="selfrow">${extra(p,id)}<button type="button" class="btn ghost small" data-show>الحل</button></div>${extraBox(p)}<div class="sol">${p.sol?lines(p.sol):''}</div>`; break;
       case 'self': h+=(p.lines.length?`<p>${lines(p)}</p>`:'')+`<div class="selfrow" data-self="${id}"${p.ok?` data-ok="${esc(p.ok)}"`:''}>${extra(p,id)}<button type="button" class="btn ghost small" data-show>أظهر الحل</button><span class="how self" title="أنت تحكم على حلّك؛ لا يُحسب في الإتقان">تقييم ذاتي</span><span class="mk" hidden>هل كان حلّك صحيحاً؟ <button type="button" class="btn small" data-y>✓ نعم</button> <button type="button" class="btn ghost small" data-n>✗ ليس بعد</button></span><span class="done" hidden></span></div>${extraBox(p)}<div class="sol">${p.sol?lines(p.sol):''}</div>`; break;
     } });
@@ -340,6 +342,39 @@ function nums(s){ s=String(s).replace(/[−–]/g,'-').replace(/\b[a-zA-Z]\s*=/g
     const m=part.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').match(/^[-+]?\d*\.(\d+)$/), d=m?m[1].length:0;
     if(part.includes('±')){ const [a,b]=part.split('±'); const x=a.trim()?num(a):0, y=num(b); out.push(x+y,x-y); dec.push(0,0); } else { out.push(num(part)); dec.push(d); } }
   out.dec=dec; return out; }
+/* ---------- interval answers («prac: (2,5]» or «prac: (-∞,0)∪(5,∞)»): the pupil picks each bracket and types the two ends ---------- */
+/* an interval key has a bracket, ∞ or ∪ — a bare «(2,3)» stays a point/pair answer */
+const isIvKey=k=>{ k=String(k||''); return /^\s*[\[(].*,.*[\])]\s*$/.test(k)&&/[\[\]∞∪]|inf/i.test(k); };
+const ivRow=()=>`<button type="button" class="br" data-l>[</button><input class="ia" inputmode="text" autocomplete="off" placeholder="a" aria-label="الطرف الأيسر"><span class="ivc">,</span><input class="ib" inputmode="text" autocomplete="off" placeholder="b" aria-label="الطرف الأيمن"><button type="button" class="br" data-r>]</button>`;
+const ivNum=s=>{ s=String(s).trim().replace(/[−–]/g,'-'); if(/^\+?(∞|inf|infinity|ما ?لا ?نهاية)$/i.test(s)) return Infinity; if(/^-(∞|inf|infinity)$/i.test(s)) return -Infinity; return num(s); };
+function ivParse(k){ const out=[]; String(k).split(/∪|\bU\b|\\cup/).forEach(part=>{ const m=part.trim().match(/^([\[(])\s*([^,]+?)\s*,\s*([^,]+?)\s*([\])])$/); if(m) out.push({a:ivNum(m[2]),b:ivNum(m[3]),ia:m[1]==='[',ib:m[4]===']'}); else out.push(null); }); return out; }
+const ivTxtE=v=>v===Infinity?'∞':v===-Infinity?'−∞':String(Math.round(v*1e4)/1e4).replace('-','−');
+const ivNear=(x,y)=>x===y||(isFinite(x)&&isFinite(y)&&Math.abs(x-y)<=Math.max(1e-4,Math.abs(y)*2e-4));
+function ivDiag(got,key){ /* → [ok, message] */
+  if(got.some(g=>!g||isNaN(g.a)||isNaN(g.b))) return [false,'اكتب الطرفين أعداداً (للمالانهاية اكتب ∞ أو inf).'];
+  for(const g of got){ if(g.a>g.b) return [false,'الطرف الأصغر يُكتب أولاً: الفترة من اليسار إلى اليمين على مستقيم الأعداد.']; if((g.a===-Infinity&&g.ia)||(g.b===Infinity&&g.ib)) return [false,'القوس عند ∞ مدوّر دائماً: المالانهاية ليست عدداً ينتمي للفترة.']; }
+  if(got.length!==key.length) return [false,key.length>1?'الجواب اتحاد فترتين: اضغط ∪ لتضيف الفترة الثانية.':'الجواب فترة واحدة.'];
+  const G=[...got].sort((x,y)=>x.a-y.a), K=[...key].sort((x,y)=>x.a-y.a);
+  for(let i=0;i<K.length;i++) if(!ivNear(G[i].a,K[i].a)||!ivNear(G[i].b,K[i].b)) return [false,'الطرفان غير صحيحين. ارسم على مستقيم الأعداد ثم اقرأ أين يبدأ الناتج وأين ينتهي.'];
+  for(let i=0;i<K.length;i++){ for(const [v,gi,ki] of [[K[i].a,G[i].ia,K[i].ia],[K[i].b,G[i].ib,K[i].ib]]) if(isFinite(v)&&gi!==ki) return [false,`الطرفان صحيحان، لكن القوس عند ${ivTxtE(v)} : العدد ${ivTxtE(v)} ${ki?'ينتمي للناتج ، فالقوس مربع والنقطة مظللة.':'لا ينتمي للناتج ، فالقوس مدوّر والنقطة مفرغة.'}`]; }
+  return [true,'✓ صحيح!']; }
+function ivqWire(p){ const key=ivParse(p.dataset.key), fb=p.nextElementSibling, row=fb.nextElementSibling, id=p.dataset.id; let sol=row.nextElementSibling; while(sol&&!sol.classList.contains('sol')) sol=sol.nextElementSibling;
+  const miss=p.dataset.miss?JSON.parse(decodeURIComponent(p.dataset.miss)):[], two=$('.ivu',p), ub=$('[data-ivu]',p);
+  if(!sol.innerHTML.trim()&&!row.querySelector('[data-hint],[data-gen]')) row.hidden=true; else if(!sol.innerHTML.trim()) $('[data-show]',row).hidden=true;
+  $$('.br',p).forEach(b=>b.onclick=()=>{ const l=b.hasAttribute('data-l'); b.textContent=l?(b.textContent==='['?'(':'['):(b.textContent===']'?')':']'); });
+  ub.onclick=()=>{ two.hidden=!two.hidden; ub.classList.toggle('on',!two.hidden); };
+  const mark=v=>{ ST.ex[id]=v; save(); };
+  if(ST.ex[id]!==undefined) row.dataset.tried=1;
+  if(ST.ex[id]===1){ fb.textContent='✓ حللته سابقاً'; fb.className='fb ok'; }
+  const read=()=>[...$$('.ivin > .br[data-l], .ivu > .br[data-l]',p)].map(l=>{ const ia=l.nextElementSibling, ib=ia.nextElementSibling.nextElementSibling, r=ib.nextElementSibling; return {l,ia,ib,r}; }).filter((x,i)=>i===0||!two.hidden)
+    .map(({l,ia,ib,r})=>ia.value.trim()||ib.value.trim()?{a:ivNum(ia.value),b:ivNum(ib.value),ia:l.textContent==='[',ib:r.textContent===']'}:null);
+  const check=()=>{ const got=read(); if(!got[0]){ fb.textContent='اختر القوسين واكتب الطرفين أولاً'; fb.className='fb'; return; } row.dataset.tried=1;
+    const g=got.filter(Boolean), [ok,msg]=ivDiag(g,key);
+    if(ok){ fb.textContent=msg; fb.className='fb ok'; mark(1); sol.classList.add('on'); return; }
+    const m=miss.find(([k])=>{ const mk=ivParse(k); return mk.length===g.length&&ivDiag(g,mk)[0]; });
+    fb.innerHTML='✗ '+(m?T(m[1]):esc(msg)); fb.className='fb bad'; if(m) typeset(fb); if(ST.ex[id]!==1) mark(0); };
+  $('.btn:not(.ghost)',p).onclick=check; $$('input',p).forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); }));
+  $('[data-show]',row).onclick=()=>{ if(sol.classList.contains('on')||gate(row,fb)) sol.classList.toggle('on'); }; }
 function same(got,key){ if(got.length!==key.length||got.some(v=>!isFinite(v))) return false;
   const g=got.map((v,i)=>({v,d:(got.dec||[])[i]||0})).sort((a,b)=>a.v-b.v), k=[...key].sort((a,b)=>a-b);
   return k.every((v,i)=>Math.abs(v-g[i].v)<=Math.max(1e-4,Math.abs(v)*2e-4,g[i].d?0.51*10**-g[i].d:0)); }
@@ -359,7 +394,8 @@ function wire(les){
   $$('.ask',story).forEach(q=>{ const ans=+q.dataset.ans, why=q.nextElementSibling;
     $$('.opt',q).forEach((b,i)=>b.onclick=()=>{ $$('.opt',q).forEach((x,j)=>{ x.classList.toggle('right',j===ans); x.classList.toggle('wrong',j===i&&i!==ans); }); why&&why.classList.add('on');
       if(q.dataset.id){ ST.ask[q.dataset.id]=i===ans?1:0; save(); } }); });
-  $$('.prac',story).forEach(p=>{ const key=nums(p.dataset.key), inp=$('input',p), fb=p.nextElementSibling, row=fb.nextElementSibling, id=p.dataset.id; let sol=row.nextElementSibling; while(sol&&!sol.classList.contains('sol')) sol=sol.nextElementSibling;
+  $$('.prac.ivq',story).forEach(ivqWire);
+  $$('.prac:not(.ivq)',story).forEach(p=>{ const key=nums(p.dataset.key), inp=$('input',p), fb=p.nextElementSibling, row=fb.nextElementSibling, id=p.dataset.id; let sol=row.nextElementSibling; while(sol&&!sol.classList.contains('sol')) sol=sol.nextElementSibling;
     const miss=p.dataset.miss?JSON.parse(decodeURIComponent(p.dataset.miss)):[];
     if(!sol.innerHTML.trim()&&!row.querySelector('[data-hint],[data-gen]')) row.hidden=true; else if(!sol.innerHTML.trim()) $('[data-show]',row).hidden=true;
     const mark=v=>{ ST.ex[id]=v; save(); };

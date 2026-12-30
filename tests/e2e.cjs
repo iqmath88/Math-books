@@ -148,7 +148,13 @@ async function page(b,vp='board',o={}){ const ctx=o.ctx||await b.newContext({vie
  if(want('T18')){ const {ctx,pg,errs}=await page(b,'phone'); let ok=0; const bad=[];
   for(const c of V2){ await pg.goto(BASE+`v2/${c}.html`); await pg.waitForSelector('.lcard'); const ids=await pg.evaluate(()=>LB.LES.map(l=>l.id));
    for(const id of ids){ await pg.evaluate(id=>location.hash='l='+id,id); await pg.waitForSelector('.step');
-    const r=await pg.evaluate(()=>[...document.querySelectorAll('.prac')].map(p=>{ p.querySelector('input').value=p.dataset.key; p.querySelector('.btn').click(); return [p.dataset.key,/ok/.test(p.nextElementSibling.className)]; }));
+    const r=await pg.evaluate(()=>[...document.querySelectorAll('.prac')].map(p=>{
+      if(p.classList.contains('ivq')){ /* interval answer: pick each bracket and type the ends */
+        const parts=p.dataset.key.split('∪').map(x=>x.trim().match(/^([\[(])\s*([^,]+?)\s*,\s*([^,]+?)\s*([\])])$/)); if(parts.length>1) p.querySelector('[data-ivu]').click();
+        [...p.querySelectorAll('.br[data-l]')].forEach((L,i)=>{ const m=parts[i]; if(!m) return; const ia=L.nextElementSibling, ib=ia.nextElementSibling.nextElementSibling, R=ib.nextElementSibling;
+          if(L.textContent!==m[1]) L.click(); ia.value=m[2]; ib.value=m[3]; if(R.textContent!==m[4]) R.click(); });
+        p.querySelector('.btn:not(.ghost)').click(); return [p.dataset.key,/ok/.test(p.nextElementSibling.className)]; }
+      p.querySelector('input').value=p.dataset.key; p.querySelector('.btn').click(); return [p.dataset.key,/ok/.test(p.nextElementSibling.className)]; }));
     r.forEach(([k,v])=>v?ok++:bad.push(c+'/'+id+':'+k)); } }
   rec('T18','كل تمرين مُصحَّح آلياً يقبل جوابه الصحيح',bad.length===0&&!errs.length,`${ok} تمريناً; ${bad.slice(0,5).join(' | ')}`); await ctx.close(); }
  /* T19 math accuracy spot checks: answer parser */
