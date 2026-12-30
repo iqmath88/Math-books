@@ -9,7 +9,7 @@ const CORE = [
   './g9c1.html', './g9c5.html', './g12c3.html',
   './v2__engine.css', './v2__engine.js', './v2__g12c3.html', './v2__g12c3.js', './v2__related-rates-motion.js', './v2__solids3d.js', './v2__g12c4.html', './v2__g12c4.js', './v2__g12c5.html', './v2__g12c5.js', './v2__g12c1.html', './v2__g12c1.js', './v2__g12c2.html', './v2__g12c2.js', './v2__g12c6.html', './v2__g12c6.js',
   './v2__ch3.html', './v2__ch3.js', './v2__ch4.html', './v2__ch4.js', './v2__ch5.html', './v2__ch5.js', './v2__ch6.html', './v2__ch6.js',
-  './v2__g9c1.html', './v2__g9c1.js', './v2__g9c5.html', './v2__g9c5.js',
+  './v2__g10c1.html', './v2__g10c1.js', './v2__g9c1.html', './v2__g9c1.js', './v2__g9c5.html', './v2__g9c5.js',
   /* chalkboard reels (the music is not precached: Safari plays media through range requests) */
   './v2__reels__player.html', './v2__reels__reels.css', './v2__reels__chalk.js', './v2__reels__cone.js', './v2__reels__ladder.js', './v2__reels__box.js', './v2__reels__steps.js', './v2__reels__angles.js',
   './v2__reels__covers__cone.jpg', './v2__reels__covers__ladder.jpg', './v2__reels__covers__box.jpg', './v2__reels__covers__steps.jpg', './v2__reels__covers__angles.jpg',
